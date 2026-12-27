@@ -6,6 +6,6 @@
 // ============================================================
 
 window.APP_CONFIG = {
-  SUPABASE_URL: "https://jkcndsqrjigsdezhdlnl.supabase.co/rest/v1/",
+  SUPABASE_URL: "https://jkcndsqrjigsdezhdlnl.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_08JQVJz5Y-_THFRJrzrakQ_m7RkcjiZ"
 };
