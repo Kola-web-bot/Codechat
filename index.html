@@ -12,7 +12,7 @@
 </head>
 <body>
   <div id="app">
-    <!-- ================= VIEW 1: CHAT LIST (HOME) ================= -->
+    <!-- ================= VIEW 1: HOME (CHATS + STATUS TABS) ================= -->
     <section id="view-home" class="view active">
       <header class="top-bar">
         <div class="brand-wrap">
@@ -20,26 +20,74 @@
           <div id="connection-pill" class="pill pill-warn">Connecting...</div>
         </div>
         <div class="header-actions">
+          <button id="btn-notif" class="icon-btn" type="button" title="Enable Phone Notifications" aria-label="Notifications">
+            <span id="notif-icon">🔕</span>
+          </button>
           <button id="btn-settings" class="icon-btn" type="button" title="Profile & Setup" aria-label="Settings">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.04 7.04 0 0 0-1.63-.94l-.36-2.54a.49.49 0 0 0-.49-.42h-3.84a.49.49 0 0 0-.49.42l-.36 2.54c-.58.23-1.13.54-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.6.22l2.39-.96c.5.4 1.05.72 1.63.94l.36 2.54c.04.24.25.42.49.42h3.84c.24 0 .45-.18.49-.42l.36-2.54c.58-.23 1.13-.54 1.63-.94l2.39.96c.22.09.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
           </button>
         </div>
       </header>
 
+      <!-- Tabs: Chats & Status -->
+      <nav class="home-tabs">
+        <button id="tab-chats" class="tab-btn active" type="button">
+          Chats <span id="tab-chats-badge" class="tab-badge hidden">0</span>
+        </button>
+        <button id="tab-status" class="tab-btn" type="button">
+          Status <span id="tab-status-dot" class="tab-dot hidden"></span>
+        </button>
+      </nav>
+
       <div id="setup-banner" class="setup-banner hidden">
         <strong id="setup-banner-title">Supabase not connected yet.</strong>
-        <span id="setup-banner-desc">Paste your free Supabase URL &amp; Key in <code>config.js</code> or tap Settings (⚙) above.</span>
+        <span id="setup-banner-desc">Paste your free Supabase URL &amp; Key in <code>config.js</code> or tap Settings (⚙).</span>
       </div>
 
-      <div id="room-list" class="room-list"></div>
-
-      <div id="empty-rooms" class="empty-state hidden">
-        <div class="empty-icon">💬</div>
-        <h3>No Chats Added Yet</h3>
-        <p>Tap the <strong>+</strong> button below to create a permanent secret code for a friend or enter one they shared with you.</p>
+      <div id="notif-banner" class="notif-banner hidden">
+        <span>🔔 Turn on top-bar notifications so messages alert you instantly.</span>
+        <button id="btn-enable-notif-banner" class="btn-primary btn-xs" type="button">Enable</button>
       </div>
 
-      <button id="btn-add-room" class="fab" type="button" title="Add Friend Code" aria-label="New Chat">+</button>
+      <!-- TAB PANEL 1: CHATS -->
+      <div id="panel-chats" class="tab-panel active">
+        <div id="room-list" class="room-list"></div>
+
+        <div id="empty-rooms" class="empty-state hidden">
+          <div class="empty-icon">💬</div>
+          <h3>No Chats Added Yet</h3>
+          <p>Tap the <strong>+</strong> button below to create a permanent secret code for a friend or enter one they shared with you.</p>
+        </div>
+
+        <button id="btn-add-room" class="fab" type="button" title="Add Friend Code" aria-label="New Chat">+</button>
+      </div>
+
+      <!-- TAB PANEL 2: STATUS (FRIENDS-ONLY STORIES) -->
+      <div id="panel-status" class="tab-panel">
+        <div class="status-scroll">
+          <div id="my-status-card" class="status-row">
+            <div class="avatar-wrap">
+              <div id="my-status-avatar" class="avatar">M</div>
+              <span class="status-plus-badge">+</span>
+            </div>
+            <div class="status-info">
+              <div class="status-name">My Status</div>
+              <div id="my-status-sub" class="status-sub">Tap + to add text, photo, video or song</div>
+            </div>
+            <button id="btn-add-status-inline" class="btn-primary btn-xs" type="button">+ Add</button>
+          </div>
+
+          <div class="section-label">Friends' Status Updates (24h)</div>
+          <div id="friends-status-list"></div>
+
+          <div id="empty-statuses" class="empty-state small hidden">
+            <div class="empty-icon">✨</div>
+            <p>No active statuses from your secret-code friends yet. Post one or ask friends to share theirs!</p>
+          </div>
+        </div>
+
+        <button id="btn-add-status" class="fab" type="button" title="Add Status" aria-label="Add Status">📷</button>
+      </div>
     </section>
 
     <!-- ================= VIEW 2: CHAT SCREEN ================= -->
@@ -49,7 +97,10 @@
           <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
         </button>
         <div class="chat-header-info" id="chat-header-info">
-          <div id="chat-avatar" class="avatar sm">A</div>
+          <div class="avatar-wrap">
+            <div id="chat-avatar" class="avatar sm">A</div>
+            <span id="chat-active-dot" class="online-dot hidden"></span>
+          </div>
           <div class="chat-meta">
             <div id="chat-title" class="chat-name">Friend</div>
             <div id="chat-code-sub" class="chat-sub">Code: ----</div>
@@ -103,7 +154,7 @@
     <div id="modal-add-room" class="modal hidden">
       <div class="modal-card">
         <h3>Add Permanent Friend Code</h3>
-        <p class="modal-desc">Each friend gets one permanent code. Share it once — chats stay saved 24/7.</p>
+        <p class="modal-desc">Each friend gets one permanent code. When a new friend joins your code, both of you receive a welcome alert.</p>
         <label class="field-label" for="input-room-name">Friend or Group Name</label>
         <input type="text" id="input-room-name" placeholder="e.g. Rahul, Bestie, Family" maxlength="30" />
 
@@ -132,7 +183,7 @@
             <button id="btn-share-code" class="btn-primary" type="button">Share</button>
           </div>
         </div>
-        <p class="modal-desc">Send this permanent code and app link to your friend. They only need to enter it once.</p>
+        <p class="modal-desc">Share this permanent code with your friend. You will get an alert the moment they join.</p>
         <label class="field-label" for="input-rename-room">Rename Chat (only on your phone)</label>
         <div class="code-row">
           <input type="text" id="input-rename-room" maxlength="30" />
@@ -145,6 +196,111 @@
       </div>
     </div>
 
+    <!-- ================= MODAL: MESSAGE INFO (SENT / DELIVERED / SEEN TIMES) ================= -->
+    <div id="modal-msg-info" class="modal hidden">
+      <div class="modal-card">
+        <h3>Message Info</h3>
+        <div id="msg-info-preview" class="msg-info-preview">Message text</div>
+        <div class="info-timeline">
+          <div class="info-row">
+            <span class="info-icon tick-sent-lg">✓</span>
+            <div>
+              <div class="info-label">Sent</div>
+              <div id="msg-info-sent" class="info-time">--</div>
+            </div>
+          </div>
+          <div class="info-row">
+            <span class="info-icon tick-delivered-lg">✓✓</span>
+            <div>
+              <div class="info-label">Delivered to Receiver</div>
+              <div id="msg-info-delivered" class="info-time">Waiting for receiver...</div>
+            </div>
+          </div>
+          <div class="info-row">
+            <span class="info-icon tick-seen-lg">✓✓</span>
+            <div>
+              <div class="info-label">Seen (Read)</div>
+              <div id="msg-info-seen" class="info-time">Not seen yet</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-close-msg-info" class="btn-primary" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL: ADD STATUS (TEXT / PHOTO / VIDEO / SONG) ================= -->
+    <div id="modal-add-status" class="modal hidden">
+      <div class="modal-card">
+        <h3>Add Friends-Only Status</h3>
+        <p class="modal-desc">Only friends who share a secret chat code with you can see this for 24 hours.</p>
+
+        <div class="status-type-tabs">
+          <button class="st-type-btn active" data-type="text" type="button">📝 Text</button>
+          <button class="st-type-btn" data-type="image" type="button">📷 Photo</button>
+          <button class="st-type-btn" data-type="video" type="button">🎬 Video</button>
+          <button class="st-type-btn" data-type="audio" type="button">🎵 Song</button>
+        </div>
+
+        <!-- Text Status Controls -->
+        <div id="st-text-group">
+          <textarea id="input-status-text" class="status-textarea" rows="4" placeholder="Write something for your friends..." maxlength="300"></textarea>
+          <div class="color-swatches" id="color-swatches">
+            <button class="swatch active" data-color="#075e54" style="background:#075e54" type="button"></button>
+            <button class="swatch" data-color="#7c3aed" style="background:#7c3aed" type="button"></button>
+            <button class="swatch" data-color="#e11d48" style="background:#e11d48" type="button"></button>
+            <button class="swatch" data-color="#0284c7" style="background:#0284c7" type="button"></button>
+            <button class="swatch" data-color="#d97706" style="background:#d97706" type="button"></button>
+            <button class="swatch" data-color="#1e293b" style="background:#1e293b" type="button"></button>
+          </div>
+        </div>
+
+        <!-- Media Status Controls -->
+        <div id="st-media-group" class="hidden">
+          <input type="file" id="input-status-file" hidden />
+          <button id="btn-pick-status-file" class="file-pick-box" type="button">Tap to choose file from phone</button>
+          <div id="status-file-name" class="hint-text"></div>
+          <label class="field-label" for="input-status-caption">Caption / Song Title (optional)</label>
+          <input type="text" id="input-status-caption" placeholder="Add a caption or song name..." maxlength="120" />
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-cancel-status" class="btn-text" type="button">Cancel</button>
+          <button id="btn-post-status" class="btn-primary" type="button">Post Status</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= OVERLAY: FULLSCREEN STATUS VIEWER ================= -->
+    <div id="status-viewer" class="status-viewer hidden">
+      <div id="sv-progress-bars" class="sv-progress-bars"></div>
+      <div class="sv-header">
+        <div class="sv-user">
+          <div id="sv-avatar" class="avatar sm">F</div>
+          <div>
+            <div id="sv-name" class="sv-name">Friend</div>
+            <div id="sv-time" class="sv-time">Just now</div>
+          </div>
+        </div>
+        <div class="sv-actions">
+          <button id="btn-delete-status" class="icon-btn hidden" type="button" title="Delete Status">🗑️</button>
+          <button id="btn-close-status" class="icon-btn" type="button" aria-label="Close">✕</button>
+        </div>
+      </div>
+
+      <div id="sv-stage" class="sv-stage">
+        <button id="sv-prev-zone" class="sv-nav-zone left" type="button" aria-label="Previous"></button>
+        <button id="sv-next-zone" class="sv-nav-zone right" type="button" aria-label="Next"></button>
+        <div id="sv-content" class="sv-content"></div>
+      </div>
+
+      <div id="sv-caption" class="sv-caption hidden"></div>
+      <div id="sv-views-bar" class="sv-views-bar hidden">
+        <span id="sv-views-text">👁 Seen by 0</span>
+      </div>
+    </div>
+
     <!-- ================= MODAL: PROFILE & SUPABASE SETTINGS ================= -->
     <div id="modal-settings" class="modal hidden">
       <div class="modal-card">
@@ -152,12 +308,20 @@
         <label class="field-label" for="input-my-name">Your Display Name</label>
         <input type="text" id="input-my-name" placeholder="Enter your name" maxlength="25" />
 
+        <div class="notif-settings-row">
+          <div>
+            <div class="field-label" style="margin:0">Phone Top-Bar Notifications</div>
+            <div id="notif-status-text" class="hint-text">Checking status...</div>
+          </div>
+          <button id="btn-settings-notif" class="btn-secondary" type="button">Enable</button>
+        </div>
+
         <hr class="divider" />
-        <p class="modal-desc">Optional: Paste your free Supabase keys here if you didn't put them in <code>config.js</code>.</p>
-        <label class="field-label" for="input-sb-url">Supabase Project URL</label>
+        <p class="modal-desc">Optional: Paste your Supabase keys here if you didn't put them in <code>config.js</code>.</p>
+        <label class="field-label" for="input-sb-url">Supabase Project URL (no /rest/v1/)</label>
         <input type="url" id="input-sb-url" placeholder="https://xxxx.supabase.co" />
 
-        <label class="field-label" for="input-sb-key">Supabase Public / Anon Key</label>
+        <label class="field-label" for="input-sb-key">Supabase Public / Publishable Key</label>
         <input type="text" id="input-sb-key" placeholder="sb_publishable_... or eyJ..." />
 
         <div class="modal-actions">

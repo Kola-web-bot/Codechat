@@ -1,7 +1,7 @@
 {
   "name": "CodeChat",
   "short_name": "CodeChat",
-  "description": "Private 24/7 permanent-code chat app with voice notes, photos, and video calls",
+  "description": "Private 24/7 permanent-code chat app with ticks, active status, stories, voice notes, photos & video calls",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0b141a",
